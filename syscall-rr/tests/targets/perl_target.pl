@@ -3,7 +3,7 @@
 # through a pipe, a TCP connection to itself, sorting, the clock.  One thread.
 # Every line depends on recorded random bytes and the uptime file.  Not on
 # time(): the vDSO answers that from a shared page, without a syscall, whatever
-# the clock source (RECORD.md, vDSO gap).
+# the clock source (docs/RECORD.md, vDSO gap).
 use strict; use warnings;
 use IO::Socket::INET; use POSIX ();
 # only modules of perl-base: no Time::HiRes, no Digest::MD5

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Race test: record tests/race_target with the race check on (sysrr -r) and
+# Race test: record tests/targets/race_target with the race check on (sysrr -r) and
 # verify that sysrr_dump -r flags exactly its two racy syscalls (the pipe
 # write and the FIFO open) and not the control write.
 set -e
@@ -7,10 +7,10 @@ cd "$(dirname "$0")"
 OUT=${OUT:-/var/tmp/sysrr-race}
 rm -rf "$OUT"
 mkdir -p "$OUT"
-make -s -C .. sysrr sysrr_dump tests/race_target
+make -s -C .. sysrr sysrr_dump tests/targets/race_target
 
 # same trick as bench_overhead.sh: stop, let the recorder attach, then exec
-bash -c 'kill -STOP $$; exec ./race_target "$0"' "$OUT" >"$OUT/target.out" &
+bash -c 'kill -STOP $$; exec ./targets/race_target "$0"' "$OUT" >"$OUT/target.out" &
 P=$!
 sleep 0.3
 sudo ../sysrr -r -p "$P" -o "$OUT/rec.log" 2>"$OUT/sysrr.err" &

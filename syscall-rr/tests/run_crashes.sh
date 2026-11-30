@@ -38,7 +38,7 @@ TESTS=(
 "race-syscall|race with a syscall inside the window       ||race-syscall"
 "race-memory |race entirely in user code                  ||race-memory"
 "queue-race  |workers still waiting when main frees queue |TARGET=queue_race_target|"
-"pbzip2      |real pbzip2 0.9.4, known race, delays added  |TARGET_CMD=/t/real/pbzip2/pbzip2_delay CKPT_AT=6|-c -k -q -p4 /t/real/pbzip2/big.txt"
+"pbzip2      |real pbzip2 0.9.4, known race, delays added  |TARGET_CMD=/t/targets/real/pbzip2/pbzip2_delay CKPT_AT=6|-c -k -q -p4 /t/targets/real/pbzip2/big.txt"
 "cpp         |C++: uncaught exception                     |TARGET=lang/crash_cpp|"
 "rust-panic  |Rust: panic, unwinding                      |TARGET=lang/crash_rust|panic"
 "rust-segv   |Rust: unsafe NULL write                     |TARGET=lang/crash_rust|segv"

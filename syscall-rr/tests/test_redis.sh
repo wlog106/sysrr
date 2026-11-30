@@ -113,7 +113,7 @@ if [ -n "$REMOTE" ]; then
 	fi
 fi
 WHERE=$(R hostname)
-# load podman's AppArmor profile there (see REPLAY.md, "AppArmor")
+# load podman's AppArmor profile there (see docs/REPLAY.md, "AppArmor")
 R "sudo podman run --rm --image-volume ignore $IMG true"   # (no leftover /data volume)
 
 echo "--- restore on $WHERE, left stopped"

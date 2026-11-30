@@ -4,10 +4,10 @@ checkpoint (dlopen: real mmap of real files), SQLite in memory.  Each line
 depends on recorded random numbers and time.
 
 Random bytes come from /dev/urandom, not os.urandom: glibc's getrandom is made
-by the vDSO, without syscalls (tests/rand_target.c tests that on its own).
+by the vDSO, without syscalls (tests/targets/rand_target.c tests that on its own).
 
 Single-threaded on purpose: threads fight over the GIL, and the order in which
-they won a contended lock is not in the log (REPLAY.md, limitations)."""
+they won a contended lock is not in the log (docs/REPLAY.md, limitations)."""
 import hashlib, importlib, sqlite3, subprocess, time
 
 LATE = ["csv", "decimal", "statistics", "uuid", "zlib", "bz2", "lzma", "array", "ctypes"]

@@ -25,11 +25,11 @@ project's facts, measurements and traps in short form.
 | `sysrr_dump.c` | decoder: prints a log, filters by generation, checks integrity |
 | `sysrr_replay.c` | replayer: drives a restored process through one generation |
 | `sysrr.h` | record format shared by all of them |
-| `bench_overhead.sh` | overhead benchmark on the recorded process (dd, 4M syscalls) |
-| `tests/ckpt_target.c`, `tests/test_ckpt.sh` | end-to-end checkpoint test |
-| `tests/race_target.c`, `tests/test_race.sh` | race check test (`sysrr -r`) |
-| `tests/test_replay.sh`, `tests/tamper_log.py`, `tests/mt_target.c` | record → checkpoint → restore → replay tests |
-| `raw_sysrr*`, `exp_*.sh` | original prototype, kept for comparison |
+| `bench/bench_overhead.sh` | overhead benchmark on the recorded process (dd, 4M syscalls) |
+| `tests/targets/ckpt_target.c`, `tests/test_ckpt.sh` | end-to-end checkpoint test |
+| `tests/targets/race_target.c`, `tests/test_race.sh` | race check test (`sysrr -r`) |
+| `tests/test_replay.sh`, `tests/lib/tamper_log.py`, `tests/targets/mt_target.c` | record → checkpoint → restore → replay tests |
+| `bench/raw_sysrr*`, `bench/exp_*.sh` | original prototype, kept for comparison |
 
 ```
 make
@@ -94,7 +94,7 @@ sys_enter (target thread)               sys_exit (same thread)
 The kernel does not freeze user memory during a syscall: it copies a buffer
 once, when it chooses, and then uses its own copy. If another thread changes
 the buffer, the entry copy can be wrong (the kernel copied later) and so can
-an exit copy (the kernel copied earlier). `tests/race_target.c` has one of
+an exit copy (the kernel copied earlier). `tests/targets/race_target.c` has one of
 each:
 
 | case | kernel copies | entry copy | exit copy | kernel used |
@@ -181,7 +181,7 @@ on machine B will differ, so replay must match on `ns_tid`.
 
 ## Validation
 
-`tests/test_ckpt.sh` runs `tests/ckpt_target` in a container, records it,
+`tests/test_ckpt.sh` runs `tests/targets/ckpt_target` in a container, records it,
 checkpoints with `--leave-running`, and saves the lines the live process
 printed after the checkpoint. The program's state depends only on syscall
 results (random bytes and the clock). Recomputing the state from the

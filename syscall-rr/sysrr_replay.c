@@ -4,7 +4,7 @@
  *                       [-N] [-w FILE] rec.log
  *
  *     -p PID   host pid of the restored process; restore it stopped
- *              (CRIU "leave-stopped", see DESIGN.md "Replay")
+ *              (CRIU "leave-stopped", see docs/DESIGN.md "Replay")
  *     -g GEN   generation to replay (default: the last one in the log)
  *     -e WHAT  at the end of the recording or at a divergence:
  *                stop  SIGSTOP the target and wait for Ctrl-C (default),
@@ -1357,7 +1357,7 @@ static void diverge(struct thr *t, const struct ent *e, const struct seccomp_not
 	if (req->data.nr == SYS_getrandom && (long)s->nr != SYS_getrandom && from_vdso(req))
 		printf("     this call comes from the vDSO: glibc makes random bytes in user space, without\n"
 		       "     syscalls, so they are not in the log.  The kernel's random generation changed\n"
-		       "     (another machine, or a reseed), so the vDSO asks for a new key.  See REPLAY.md.\n");
+		       "     (another machine, or a reseed), so the vDSO asks for a new key.  See docs/REPLAY.md.\n");
 }
 
 /* Compare the recorded inputs (what the original process handed to the
@@ -1935,7 +1935,7 @@ static int install_fds(const struct ent *e, const struct seccomp_notif *req, int
 /* recvmsg that received fds (SCM_RIGHTS): the numbers are in the recorded
  * control data, but the files were in another process's hands.  Put a stand-in
  * at each number, so close() and the fd table follow the recording.  (Without
- * knowing the file, a real mmap of it still fails: REPLAY.md, limitations.) */
+ * knowing the file, a real mmap of it still fails: docs/REPLAY.md, limitations.) */
 static void install_scm_fds(const struct ent *e, const struct seccomp_notif *req)
 {
 	/* received with MSG_CMSG_CLOEXEC: the fds were close-on-exec live */

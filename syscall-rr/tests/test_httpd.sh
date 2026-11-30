@@ -40,7 +40,7 @@ R() {
 	if [ -n "$REMOTE" ]; then $SSH "$REMOTE" "cd '$DIR' && $*"; else bash -c "$*"; fi
 }
 put() { [ -z "$REMOTE" ] || sudo cat "$1" | $SSH "$REMOTE" "cat > '$1'"; }
-hc() { sudo podman exec -i "$1" perl - "${@:2}" <httpd_client.pl; }
+hc() { sudo podman exec -i "$1" perl - "${@:2}" <servers/httpd_client.pl; }
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -115,7 +115,7 @@ if [ -n "$REMOTE" ]; then
 	fi
 fi
 WHERE=$(R hostname)
-R "sudo podman run --rm $IMG true"      # load podman's AppArmor profile there (REPLAY.md)
+R "sudo podman run --rm $IMG true"      # load podman's AppArmor profile there (docs/REPLAY.md)
 
 # restore the checkpoint as $DST, left stopped, and replay it live with flips $1
 replay_live() {

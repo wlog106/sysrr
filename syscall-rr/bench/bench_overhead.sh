@@ -7,7 +7,7 @@
 # attached.  (Running `taskset ... time dd` under `bash -c` would trace
 # /usr/bin/time instead, because time forks dd as a child.)
 #
-# usage: ./bench_overhead.sh [runs] [count]
+# usage: bench/bench_overhead.sh [runs] [count]   (needs make: ../sysrr, ./raw_sysrr)
 cd "$(dirname "$0")"
 RUNS=${1:-5}
 COUNT=${2:-2000000}
@@ -39,6 +39,6 @@ run() {   # $1 = label, rest = recorder command (PID is substituted)
 
 run "baseline"
 run "raw_sysrr (original)"  ./raw_sysrr PID -q
-run "sysrr -> /dev/null"    ./sysrr -p PID -o /dev/null
-run "sysrr -> file"         ./sysrr -p PID -o "$LOG"
+run "sysrr -> /dev/null"    ../sysrr -p PID -o /dev/null
+run "sysrr -> file"         ../sysrr -p PID -o "$LOG"
 ls -l "$LOG"

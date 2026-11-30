@@ -2,7 +2,7 @@
 """Python threads: three workers take jobs from a queue.Queue and answer on
 another.  They share the interpreter lock (GIL), which changes hands on a timer
 and whenever a thread blocks; who got it when is not in the log, only the futex
-calls around it are.  The replay may fail to follow (REPLAY.md, limitations);
+calls around it are.  The replay may fail to follow (docs/REPLAY.md, limitations);
 it must say so and never hang."""
 import hashlib, queue, threading, time
 

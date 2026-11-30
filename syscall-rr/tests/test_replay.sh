@@ -34,11 +34,11 @@
 #                                      must end by itself (timing-dependent target)
 #   KEEP_GOING=1                       sc_target: run through every mismatch; pass
 #                                      if the lines that differ are all listed
-#                                      in sc_known.txt
+#                                      in lib/sc_known.txt
 #   KICK=USR1+TERM                     send the target these signals after the
 #                                      checkpoint, four times (podman kill)
 #   CKPT_KICK=USR1                     send the target this signal from a CRIU action
-#                                      script at post-dump (tests/ckpt_kick.sh):
+#                                      script at post-dump (tests/lib/ckpt_kick.sh):
 #                                      it lands while the process is frozen
 #   SEARCH=40                          with -T: if the replay diverges, look for an
 #                                      order of threads that fits the whole
@@ -51,7 +51,7 @@
 #   IMG=docker.io/library/python:3.12-slim   another image
 #
 # The clocksource is switched to acpi_pm for the run, on both machines, so
-# that clock_gettime is a real syscall (DESIGN.md, "vDSO calls are not
+# that clock_gettime is a real syscall (docs/DESIGN.md, "vDSO calls are not
 # syscalls").
 set -e -o pipefail
 cd "$(dirname "$0")"
@@ -124,7 +124,7 @@ echo "--- record (on $(hostname))"
 # while the target is frozen; /dev/shm and the container's own layer are archived
 # by podman afterwards, with the target running again, and files that change
 # meanwhile break the checkpoint.
-sudo podman run -d --name $SRC --tmpfs /scratch -v "$DIR":/t:ro $IMG /t/$TARGET $ARGS >/dev/null
+sudo podman run -d --name $SRC --tmpfs /scratch -v "$DIR":/t:ro $IMG /t/targets/$TARGET $ARGS >/dev/null
 PID=$(sudo podman inspect -f '{{.State.Pid}}' $SRC)
 # -C NAME records the whole container, as -p PID -f does: use it for those
 case " $SYSRR_OPTS " in
@@ -140,7 +140,7 @@ if [ -n "$CKPT_KICK" ]; then
 	sudo rm -f $KICK_BAK
 	[ -e $CONF ] && sudo cp -p $CONF $KICK_BAK
 	sudo mkdir -p /etc/criu
-	{ [ -e $KICK_BAK ] && cat $KICK_BAK; echo "action-script $DIR/ckpt_kick.sh"; } |
+	{ [ -e $KICK_BAK ] && cat $KICK_BAK; echo "action-script $DIR/lib/ckpt_kick.sh"; } |
 		sudo tee $CONF.new >/dev/null
 	sudo mv $CONF.new $CONF
 	echo "$PID $CKPT_KICK" | sudo tee /run/sysrr-kick >/dev/null
@@ -272,12 +272,12 @@ if [ -n "$KEEP_GOING" ]; then
 	# captured files would not do: a line of another length is cut at the
 	# recorded length and merges with the next one.)
 	grep -oE '^ +recorded +"[a-z_0-9]+' "$OUT/replay.txt" | awk -F'"' '{ print $2 }' | sort -u >"$OUT/differ.txt"
-	grep -vE '^(#|$)' sc_known.txt | sort -u >"$OUT/known.txt"
+	grep -vE '^(#|$)' lib/sc_known.txt | sort -u >"$OUT/known.txt"
 	echo "$(grep -c ret= "$OUT/replay_out.txt") lines; cases that differ: $(tr '\n' ' ' <"$OUT/differ.txt")"
 	new=$(comm -23 "$OUT/differ.txt" "$OUT/known.txt")
 	fixed=$(comm -13 "$OUT/differ.txt" "$OUT/known.txt")
 	[ -z "$new" ] || { echo "FAIL: new gaps: $new"; fail=1; }
-	[ -z "$fixed" ] || echo "note: listed in sc_known.txt but no longer differing: $fixed"
+	[ -z "$fixed" ] || echo "note: listed in lib/sc_known.txt but no longer differing: $fixed"
 	cmp() { true; }           # the input check above replaces the file comparison
 fi
 if [ $TARGET = exit_target ]; then
@@ -303,7 +303,7 @@ case $TARGET in
 ckpt_target)
 	echo
 	echo "--- negative test: replay a log with one flipped byte"
-	./tamper_log.py "$OUT/rec.log" "$OUT/bad.log" $GEN 3
+	./lib/tamper_log.py "$OUT/rec.log" "$OUT/bad.log" $GEN 3
 	put "$OUT/bad.log"
 	LOG=$OUT/bad.log NEG_OPTS=
 	;;

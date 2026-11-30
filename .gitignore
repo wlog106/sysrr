@@ -5,16 +5,16 @@ vmlinux.h
 *.o
 # built binaries
 syscall-rr/sysrr
-syscall-rr/raw_sysrr
+syscall-rr/bench/raw_sysrr
 syscall-rr/sysrr_dump
 syscall-rr/sysrr_replay
-syscall-rr/tests/*_target
-syscall-rr/tests/lang/crash_cpp
-syscall-rr/tests/lang/crash_go
-syscall-rr/tests/lang/crash_rust
-syscall-rr/tests/real/pbzip2/pbzip2
-syscall-rr/tests/real/pbzip2/pbzip2_delay
+syscall-rr/tests/targets/*_target
+syscall-rr/tests/targets/lang/crash_cpp
+syscall-rr/tests/targets/lang/crash_go
+syscall-rr/tests/targets/lang/crash_rust
+syscall-rr/tests/targets/real/pbzip2/pbzip2
+syscall-rr/tests/targets/real/pbzip2/pbzip2_delay
 # large test input (45 MB)
-syscall-rr/tests/real/pbzip2/big.txt
+syscall-rr/tests/targets/real/pbzip2/big.txt
 # generated from the kernel headers by the Makefile
 syscall-rr/syscall_names.h

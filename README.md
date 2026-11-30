@@ -14,8 +14,26 @@ container --sysrr--> rec.log ---------> sysrr_replay -g N rec.log
 ckpt.tar.gz -----------------------------> restore (leave-stopped) -> pid
 ```
 
-- `docs/`: an interactive tour of the tool for presenting it (`docs/index.html`, served by GitHub Pages)
-- `syscall-rr/`: the tool, its tests and its notes
+## Layout
+
+```
+docs/index.html        interactive tour of the tool (GitHub Pages)
+syscall-rr/
+  sysrr.bpf.c sysrr.c  the recorder (kernel side, user side)
+  sysrr_dump.c         log decoder
+  sysrr_replay.c       the replayer
+  sysrr.h podman_pid.h shared headers
+  sysrr_restore.sh     restore a checkpoint left stopped
+  sysrr_search.sh      search for a thread order that fits the log
+  Makefile
+  bench/               overhead benchmarks and raw_sysrr, the bare recorder they compare against
+  docs/                DESIGN.md (how it works), RECORD.md and REPLAY.md (notes, results, limits)
+  tests/               run_all.sh, run_crashes.sh and the test_*.sh scripts they run
+    targets/           programs that get recorded and replayed (C, Python, Perl, shell,
+                       lang/: C++, Go, Rust crashes, real/: pbzip2)
+    servers/           nginx.conf and the clients for memcached and httpd
+    lib/               helpers: tampered-log maker, CRIU action script, known syscall differences
+```
 
 ## What you need
 
@@ -38,8 +56,8 @@ cd syscall-rr
 make
 ```
 
-This creates `vmlinux.h` from your kernel and builds the tools, plus the
-test targets in `tests/`:
+This creates `vmlinux.h` from your kernel and builds the tools, the test
+targets in `tests/targets/` and `bench/raw_sysrr`:
 
 | tool | what it does |
 |---|---|
@@ -48,7 +66,6 @@ test targets in `tests/`:
 | `sysrr_replay` | replays a log into a restored process |
 | `sysrr_restore.sh` | restores a checkpoint left stopped, ready for a replay |
 | `sysrr_search.sh` | when a replay of threads diverges, searches for an order of threads that fits the whole log |
-| `raw_sysrr` | bare recorder, used only to measure overhead |
 
 If bpftool isn't in `/usr/sbin`, run `make BPFTOOL=$(which bpftool)`.
 
@@ -161,10 +178,22 @@ Some tests pull container images (debian, python, redis, nginx, memcached).
 themselves to the same path there.
 
 `run_crashes.sh` needs more than `make` builds: the C++, Go and Rust crash
-programs in `tests/lang/` and pbzip2 in `tests/real/pbzip2/` must be built by
-hand (g++, go, rustc, libbz2), and pbzip2 needs a large input file at
-`tests/real/pbzip2/big.txt`, which isn't in the repo (45 MB; any large file
-works). Rows whose binary is missing fail.
+programs in `tests/targets/lang/` and pbzip2 in `tests/targets/real/pbzip2/`
+must be built by hand (g++, go, rustc, libbz2), and pbzip2 needs a large input
+file at `tests/targets/real/pbzip2/big.txt`, which isn't in the repo (45 MB; any
+large file works). Rows whose binary is missing fail.
+
+## Benchmarks
+
+```
+cd syscall-rr
+bench/bench_overhead.sh 5 2000000               # dd, 4M one-byte syscalls: no recorder, raw_sysrr, sysrr
+bench/exp_overhead_to_other_process.sh          # cost for processes that are not recorded
+```
+
+`bench/raw_sysrr` is the first prototype: a bare recorder kept only as a
+baseline for these measurements. The results are in `syscall-rr/docs/DESIGN.md`
+("Overhead") and on the tour's Results branch.
 
 ## Notes and limits
 
@@ -199,9 +228,6 @@ More detail:
 
 - `docs/index.html` (published at https://wlog106.github.io/sysrr/): the
   interactive tour. Start here: a map of the whole tool, then one diagram per part.
-- `syscall-rr/DESIGN.md`: how everything works
-- `syscall-rr/RECORD.md`: the recording side
-- `syscall-rr/REPLAY.md`: the replay side, test results and known limits
-- `syscall-rr/docs/`: detailed guides (HTML). `guide.html` and
-  `replay-guide.html` go into detail. `code-tree.html` lists every function,
-  struct and map, grouped by what it does, with links to the source lines.
+- `syscall-rr/docs/DESIGN.md`: how everything works
+- `syscall-rr/docs/RECORD.md`: the recording side
+- `syscall-rr/docs/REPLAY.md`: the replay side, test results and known limits
