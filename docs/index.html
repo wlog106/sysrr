@@ -300,6 +300,35 @@ rect.b-prog, rect.b-kern, rect.b-tool, rect.b-ext, rect.b-file { stroke-width: 1
 .yes { color: var(--good); font-weight: 600; } .nope { color: var(--bad); font-weight: 600; }
 .tw { overflow-x: auto; }
 
+/* results: dot strips, tiles, stacked bar, rerun line */
+.dotrows { display: grid; gap: 8px; }
+.drow { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; }
+.drow .dl { font-size: 14px; line-height: 1.3; }
+.drow .dl small { display: block; color: var(--muted); font-size: 12px; }
+.drow .dd { display: flex; flex-wrap: wrap; gap: 3px; }
+.drow .dd i { width: 11px; height: 11px; border-radius: 50%; background: var(--good); display: block; }
+.drow .dd i.f { background: var(--bad); }
+.drow .dd i.h { background: none; box-shadow: inset 0 0 0 2px var(--good); }
+.drow .dn { font: 600 14px var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drow.sub .dl { padding-left: 14px; }
+@media (max-width: 760px) { .drow { grid-template-columns: minmax(0, 1fr) auto; } .drow .dd { grid-column: 1 / -1; grid-row: 2; } }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.tiles button { font: 600 13px var(--f-mono); border: 1.5px solid var(--good); background: var(--good-soft); color: var(--ink); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+.tiles button.part { border-color: var(--tool); border-style: dashed; background: var(--tool-soft); }
+.tiles button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.fkey .kp i { background: var(--tool-soft); border-color: var(--tool); border-style: dashed; border-radius: 6px; }
+.stackbar { display: flex; height: 30px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--surface); }
+.stackbar span { display: grid; place-items: center; font: 600 13px var(--f-mono); color: var(--ink); }
+.qrkey { display: grid; gap: 4px; font-size: 14px; }
+.qrkey div { display: flex; gap: 8px; align-items: baseline; }
+.qrkey i { width: 11px; height: 11px; border-radius: 3px; flex: none; display: inline-block; }
+.rerun { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.rerun span { font: 600 11px var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.rerun code { background: var(--ext-soft); padding: 2px 7px; border-radius: 5px; }
+.two > .stage, .two > div { min-width: 0; }
+.chart { font-family: var(--f-mono); }
+.svgbox svg.chart { min-width: 340px; }
+
 /* limits */
 .limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .lim { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
@@ -638,13 +667,13 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 56px; color: var
   </div>
 </section>
 
-<!-- 11 EVIDENCE -->
-<section class="scene" id="evidence" data-title="Evidence">
-  <div class="head"><span class="eyebrow">11 · does it work?</span><h2>Evidence</h2>
-    <p class="lede">Every test records on one machine and replays on another. Pass = byte-identical output, no divergence, end of log reached.</p></div>
+<!-- RESULTS: TEST SUITE -->
+<section class="scene" id="evidence" data-title="Test suite">
+  <div class="head"><span class="eyebrow">results</span><h2>Test suite</h2>
+    <p class="lede">Record on one machine, restore and replay on another. Pass = byte-identical output, no divergence, end of log reached.</p></div>
   <div class="stage">
     <div class="stats">
-      <div class="stat"><b>30 / 30</b><span>tests passed in the latest full run, about 5 minutes</span></div>
+      <div class="stat"><b>30 / 30</b><span>latest full run, after three code reviews, about 5 minutes</span></div>
       <div class="stat"><b>≈61,500</b><span>redis syscalls replayed after the checkpoint (1.27 MB of data)</span></div>
       <div class="stat"><b>≈118</b><span>of those ran for real; the rest were faked</span></div>
       <div class="stat"><b>5 / 5</b><span>redis replays on a second machine with the same dataset digest</span></div>
@@ -652,16 +681,101 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 56px; color: var
     <div class="groups" id="testGroups"></div>
     <div class="testdesc" id="testDesc"><span class="note">Click a test. Dashed = "honest": it hits a known limit and passes only if the replay reports the divergence instead of hanging or drifting.</span></div>
   </div>
+  <div class="stage">
+    <div class="fhead"><h3>Full runs on 2026-11-20</h3><span class="note">one dot per test · red = failed</span></div>
+    <div class="dotrows" id="runRows"></div>
+    <span class="note">Every failure was a search miss in a thread test, or the python test's checkpoint catching a vfork (now retried).</span>
+    <div class="rerun"><span>rerun</span><code>tests/run_all.sh</code><code>REMOTE=host SSH="ssh -i KEY" tests/run_all.sh</code></div>
+  </div>
+</section>
+
+<!-- RESULTS: OVERHEAD -->
+<section class="scene" id="overhead" data-title="Overhead">
+  <div class="head"><span class="eyebrow">results</span><h2>Recording overhead</h2>
+    <p class="lede">Worst case on purpose: dd copying one byte at a time, so the program does nothing but syscalls. Real programs pay far less.</p></div>
   <div class="two">
     <div class="stage">
-      <h3>Recording overhead, worst case</h3>
-      <span class="note">dd, 1 million one-byte syscalls, median of 5 runs</span>
-      <div class="svgbox"><svg class="chart" id="ohChart" viewBox="0 0 520 190" role="img" aria-label="Bar chart: no recorder 109 ms, crr 272 ms, sysrr 293 ms." style="min-width:440px"></svg></div>
-      <span class="note">The extra time is copying every write's bytes, which is what lets the replay catch a wrong write. Unrelated processes: 103 → 132 ms.</span>
+      <h3>1 million one-byte syscalls</h3><span class="note">ms, median of 5 runs, 2026-11-20</span>
+      <div class="svgbox"><svg class="chart" id="ohMain" role="img" aria-label="Bar chart: no recorder 109 ms, crr 272 ms, sysrr before 2026-11-20 299 ms, sysrr 293 ms."></svg></div>
+      <span class="note">sysrr takes 2.7× as long as no recorder here; "older" is before 2026-11-20.</span>
     </div>
     <div class="stage">
-      <h3>Checks compared with crr</h3>
-      <span class="note">crr: the same idea, rewritten by Gemini. Same 24 targets.</span>
+      <h3>Cost per syscall, by hook</h3><span class="note">ns, timing each BPF program</span>
+      <div class="svgbox"><svg class="chart" id="ohHook" role="img" aria-label="Bar chart: at syscall entry sysrr 98 ns and crr 62 ns; at exit sysrr 120 ns and crr 130 ns."></svg></div>
+      <span class="note">Entry costs more because sysrr copies every write's bytes. That copy is what lets the replay catch a wrong write, so it stays.</span>
+    </div>
+    <div class="stage">
+      <h3>Other processes on the machine</h3><span class="note">the same dd, not recorded, while a recorder watches an idle target · ms</span>
+      <div class="svgbox"><svg class="chart" id="ohOther" role="img" aria-label="Bar chart: no recorder 103 ms, sysrr 132 ms, crr 148 ms."></svg></div>
+      <span class="note">The tracepoints fire for every syscall on the machine; a non-target pays a couple of compares, about 0.03 µs.</span>
+    </div>
+    <div class="stage">
+      <h3>Why batching wake-ups mattered</h3><span class="note">earlier version, 4 million syscalls · ms</span>
+      <div class="svgbox"><svg class="chart" id="ohHist" role="img" aria-label="Bar chart: no recorder 376 ms; first recorder that woke user space on every record 2098 ms, 5.6 times; sysrr writing the full 612 MB log 1107 ms, 2.9 times, with nothing lost."></svg></div>
+      <span class="note">5.6× vs 2.9×. Waking the reader on every record cost an interrupt and a context switch each time, and still lost up to ~2,000 records. Now it wakes at ¼ full or every 10 ms. The <code>-r</code> race check adds about 11%.</span>
+    </div>
+  </div>
+  <div class="rerun"><span>rerun</span><code>./bench_overhead.sh 5 2000000</code><code>./exp_overhead_to_other_process.sh</code></div>
+</section>
+
+<!-- RESULTS: THREADS -->
+<section class="scene" id="threadres" data-title="Thread replays">
+  <div class="head"><span class="eyebrow">results</span><h2>Thread replays: how often they pass</h2>
+    <p class="lede">The hard case, measured in rounds. One dot per round · green = passed · red = failed.</p></div>
+  <div class="stage">
+    <div class="fhead"><h3>Does the mode matter?</h3><span class="note">the same recordings, replayed with each mode</span></div>
+    <div class="dotrows" id="modeRows"></div>
+    <span class="note">nginx's workers bump a shared counter right after accept4, with no syscall in between: -S orders the syscalls but not that code.</span>
+  </div>
+  <div class="stage">
+    <div class="fhead"><h3>Rounds per test and date</h3></div>
+    <div class="dotrows" id="thrRows"></div>
+    <span class="note">Searches: pool-burst needed sysrr_search.sh in 2 of 3 rounds, httpd in every round. A miss means the right flip was outside the suspects, or more than two flips were needed at one point.</span>
+    <div class="rerun"><span>rerun</span><code>ROUNDS=3 tests/run_all.sh pool nginx redis</code></div>
+  </div>
+</section>
+
+<!-- RESULTS: CRASHES -->
+<section class="scene" id="crashes" data-title="Crashes">
+  <div class="head"><span class="eyebrow">results</span><h2>Crash catalogue: does the copy die the same way?</h2>
+    <p class="lede">32 ways for a program to die. A second recorder watches the replay, and the test compares the two deaths. Click a tile.</p></div>
+  <div class="stage">
+    <div class="fkey"><span class="kg"><i></i>reliable on both machines</span><span class="kp"><i></i>only sometimes: a race the log can't settle</span></div>
+    <div class="tiles" id="crashTiles"></div>
+    <div class="testdesc" id="crashDesc"></div>
+  </div>
+  <div class="two">
+    <div class="stage">
+      <h3>queue-race: an outcome that varies</h3><span class="note">18 rounds; main frees the queue while workers may still wait</span>
+      <div class="stackbar" id="qrBar"></div>
+      <div class="qrkey" id="qrKey"></div>
+      <span class="note">In all 18 rounds the replay either matched or said it went another way. It never matched silently.</span>
+    </div>
+    <div class="stage">
+      <h3>A real bug: pbzip2 0.9.4</h3><span class="note">built from a GitHub copy, run in containers</span>
+      <div class="stats">
+        <div class="stat"><b>0 / 365</b><span>crashes, unmodified</span></div>
+        <div class="stat"><b>≈80%</b><span>crashed with two delays added</span></div>
+        <div class="stat"><b>3 / 9</b><span>crashing rounds the replay matched</span></div>
+      </div>
+      <span class="note">The log alone found the bug: fault address <code>0x30</code> (offset of <code>mut</code>) at <code>pbzip2.cpp:886</code>, <code>pthread_mutex_lock(fifo->mut)</code> after main set <code>fifo</code> to NULL. Which worker wins the mutex isn't in the log.</span>
+    </div>
+  </div>
+  <div class="rerun"><span>rerun</span><code>tests/run_crashes.sh</code><code>ROUNDS=5 tests/run_crashes.sh race</code></div>
+</section>
+
+<!-- RESULTS: CRR -->
+<section class="scene" id="crr" data-title="vs. crr">
+  <div class="head"><span class="eyebrow">results</span><h2>Compared with crr</h2>
+    <p class="lede">crr is the same idea, rewritten by Gemini. Both ran on the same 24 targets, recording on one machine and replaying on another.</p></div>
+  <div class="two">
+    <div class="stage">
+      <h3>Passes</h3><span class="note">one dot per target</span>
+      <div class="dotrows" id="crrRows"></div>
+      <span class="note">crr's own rule: 70% of lines in order, or 80% in any order. On the syscalls test it got 37 of 3,939 lines in order. Its pass on pool proves nothing: it fakes both ends of the pipe, so the main thread prints the recorded results whichever worker did the job.</span>
+    </div>
+    <div class="stage">
+      <h3>What each one checks</h3>
       <div class="tw"><table class="cmp">
         <thead><tr><th>each replayed syscall</th><th>crr</th><th>sysrr</th></tr></thead>
         <tbody>
@@ -669,9 +783,9 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 56px; color: var
           <tr><td>arguments</td><td class="nope">no</td><td class="yes">checked</td></tr>
           <tr><td>bytes the program writes</td><td class="nope">no</td><td class="yes">byte for byte</td></tr>
           <tr><td>on mismatch</td><td class="nope">runs on silently</td><td class="yes">reports divergence</td></tr>
-          <tr><td>strict rule: identical output</td><td class="nope">failed 5 of 24</td><td class="yes">no silent failures; known limits reported</td></tr>
         </tbody>
       </table></div>
+      <span class="note">sysrr took two conveniences from crr: <code>-C NAME</code> and the one-command restore. It did not take the pruned filter, which gives up checks.</span>
     </div>
   </div>
 </section>
@@ -981,8 +1095,12 @@ var TREE = [
     { a: "threads", t: "Threads: -S, -T, flips", h: "ordering code the log cannot see" },
     { a: "signals", t: "Signals", h: "from the log, or they happen again" },
     { a: "end", t: "End of the log", h: "-e stop, live or kill" }] },
-  { t: "Results", leaves: [
-    { a: "evidence", t: "Evidence", h: "30 tests, overhead, compared with crr" },
+  { t: "Results", m: "EXPERIMENTS", leaves: [
+    { a: "evidence", t: "Test suite", h: "30 tests across two machines, run history" },
+    { a: "overhead", t: "Recording overhead", h: "293 ms vs 109 ms, the worst case" },
+    { a: "threadres", t: "Thread replays", h: "rounds passed; no order vs -S vs -T" },
+    { a: "crashes", t: "Crash catalogue", h: "32 ways to die; pbzip2, a real bug" },
+    { a: "crr", t: "Compared with crr", h: "same targets, stricter checks" },
     { a: "limits", t: "Limits", h: "what syscalls cannot show" }] },
   { t: "Reference", leaves: [{ a: "toolkit", t: "The toolkit", h: "five commands and their options" }] }
 ];
@@ -1652,22 +1770,98 @@ document.addEventListener("keydown", function (e) {
     host.appendChild(d);
   });
 
-  /* overhead chart: one series, sysrr emphasised */
-  var c = $("#ohChart"), data = [["no recorder", 109], ["crr", 272], ["sysrr", 293]];
-  var x0 = 110, x1 = 470, max = 300, sx = function (v) { return x0 + (x1 - x0) * v / max; };
-  [0, 100, 200, 300].forEach(function (v) {
-    svg("line", { x1: sx(v), y1: 14, x2: sx(v), y2: 150, stroke: "var(--line)", "stroke-width": 1 }, c);
-    var t = svg("text", { x: sx(v), y: 168, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }, c); t.textContent = v + (v === 300 ? " ms" : "");
+  /* horizontal bar chart: rows [label, value, emphasised?]; one scale, ticks every `step` */
+  function bars(el, rows, max, step, unit) {
+    var LW = 150, x0 = LW, x1 = 455, RH = 34, top = 10, h = top + rows.length * RH + 26;
+    el.setAttribute("viewBox", "0 0 520 " + h);
+    var sx = function (v) { return x0 + (x1 - x0) * v / max; };
+    for (var v = 0; v <= max; v += step) {
+      svg("line", { x1: sx(v), y1: top - 4, x2: sx(v), y2: h - 22, stroke: "var(--line)", "stroke-width": 1 }, el);
+      var t = svg("text", { x: sx(v), y: h - 6, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }, el);
+      t.textContent = v + (v + step > max ? " " + unit : "");
+    }
+    rows.forEach(function (d, i) {
+      var y = top + i * RH + 4, g = svg("g", {}, el), c = d[2] ? "var(--tool)" : "var(--line-strong)";
+      svg("rect", { x: x0, y: y, width: Math.max(2, sx(d[1]) - x0), height: 24, rx: 4, fill: c }, g);
+      svg("rect", { x: x0, y: y, width: 6, height: 24, fill: c }, g);
+      var tl = svg("text", { x: x0 - 10, y: y + 16, "text-anchor": "end", "font-size": 12.5, fill: "var(--ink)", "font-weight": d[2] ? 600 : 400 }, g); tl.textContent = d[0];
+      var tv = svg("text", { x: sx(d[1]) + 6, y: y + 16, "font-size": 12.5, fill: "var(--ink)", "font-weight": 600 }, g); tv.textContent = d[1] + (d[3] || "");
+      var ti = svg("title", {}, g); ti.textContent = d[0] + ": " + d[1] + " " + unit;
+    });
+  }
+  bars($("#ohMain"), [["no recorder", 109], ["crr", 272], ["sysrr (older)", 299], ["sysrr", 293, 1]], 300, 100, "ms");
+  bars($("#ohHook"), [["entry · crr", 62], ["entry · sysrr", 98, 1], ["exit · crr", 130], ["exit · sysrr", 120, 1]], 150, 50, "ns");
+  bars($("#ohOther"), [["no recorder", 103], ["sysrr", 132, 1], ["crr", 148]], 150, 50, "ms");
+  bars($("#ohHist"), [["no recorder", 376], ["wake every record", 2098], ["sysrr, full log", 1107, 1]], 2100, 500, "ms");
+
+  /* dot strips: [label, sub, passed, total, honest?] */
+  function dotrows(el, rows) {
+    el.innerHTML = rows.map(function (r) {
+      var dots = "";
+      for (var k = 0; k < r[3]; k++) dots += '<i class="' + (k < r[2] ? (r[4] ? "h" : "") : "f") + '"></i>';
+      return '<div class="drow' + (r[5] ? " sub" : "") + '"><div class="dl">' + esc(r[0]) + (r[1] ? "<small>" + esc(r[1]) + "</small>" : "") +
+        '</div><div class="dd" aria-label="' + r[2] + " of " + r[3] + ' passed">' + dots + '</div><div class="dn">' + r[2] + " / " + r[3] + "</div></div>";
+    }).join("");
+  }
+  dotrows($("#runRows"), [
+    ["Latest run", "after fixes from three code reviews", 30, 30],
+    ["Earlier that day", "before the sig-ckpt test existed", 29, 29],
+    ["Earlier that day", "", 28, 29], ["Earlier that day", "", 30, 30], ["Earlier that day", "", 28, 30], ["Earlier that day", "", 28, 30]
+  ]);
+  dotrows($("#modeRows"), [
+    ["nginx · no order", "error log \"*11\" vs \"*10\"", 0, 2],
+    ["nginx · -S", "one run diverged on \"conn=\", one byte", 2, 3],
+    ["nginx · -T", "6 of 6, then 7 of 7 after recorder fixes", 13, 13],
+    ["redis · no order", "a background thread raced ahead of main", 4, 5],
+    ["redis · -S", "same dataset digest as machine A", 5, 5]
+  ]);
+  dotrows($("#thrRows"), [
+    ["8 thread and server tests", "same machine, 11-13: threads, pool, pool-burst, procs+thr, redis, memcached, nginx, httpd · 3 of 3 each", 24, 24],
+    ["10 thread tests", "across machines, 11-13, two rounds", 18, 20],
+    ["procs+thr, previous version", "across machines, 11-20", 4, 5],
+    ["procs+thr, new version", "across machines, 11-20 · one round via the search", 5, 5],
+    ["pool, pool-burst, procs+thr, sig-ckpt, py-threads", "across machines, 11-20 · py-threads is honest", 15, 15],
+    ["threads", "11-20 · the failure reached the end, but two near-simultaneous writes landed in the pipe in another order", 2, 3],
+    ["procs+thr, pool-burst", "after the review fixes", 6, 6],
+    ["pool", "after the review fixes", 2, 3]
+  ]);
+  dotrows($("#crrRows"), [
+    ["crr, its own rule", "70% of lines in order, or 80% in any order", 20, 24],
+    ["crr, strict rule", "identical output; missed one drift entirely", 19, 24],
+    ["sysrr, strict rule", "29 targets then: 25 full replays + 4 honest divergences", 29, 29]
+  ]);
+
+  /* crash catalogue */
+  var SAME = "Same signal, fault address and instruction, every time.";
+  var CR = [
+    ["null", "NULL write", 0, SAME], ["wild", "write to a random bad address", 0, SAME], ["stack", "stack buffer overflow", 0, SAME],
+    ["heap", "heap overflow (glibc notices)", 0, SAME], ["double", "double free", 0, SAME], ["fpe", "division by zero", 0, SAME],
+    ["ill", "illegal instruction", 0, SAME], ["recurse", "runaway recursion", 0, "Reliable on both machines: the same death."], ["abort", "failed assert", 0, SAME],
+    ["exit3", "clean exit with an error code", 0, "Same exit code."], ["badinput", "file gone, crash on the error", 0, "A failed syscall leads to the crash: same crash, since the failure comes from the log."],
+    ["ebadwrite", "disk full: write fails, aborts", 0, "A failed syscall leads to the crash: same crash."], ["handler", "fault caught by a crash handler", 0, "Reliable on both machines: the same death."],
+    ["thread", "a worker thread faults", 0, SAME], ["child", "a child crashes, the parent aborts", 0, SAME],
+    ["sigpipe", "killed by SIGPIPE", 0, "Same way of dying: the signal is delivered at the end of the records."],
+    ["alarm", "killed by a watchdog timer", 0, "Same way of dying: timers are off in the replay, so the tool delivers it at the end."],
+    ["kill9", "killed from outside (SIGKILL)", 0, "Same way of dying: nothing in the replay sends it, so the tool delivers it at the end."],
+    ["sigbus", "file truncated under a mapping", 0, "Reliable on both machines: the same death."], ["oom", "allocation fails", 0, "Reliable on both machines: the same death."],
+    ["deadlock", "two threads deadlock", 0, "Reaches the same point, then stops."], ["race-syscall", "race with a syscall in the window", 0, "Same crash, every time: the syscall pins the order."],
+    ["race-memory", "race entirely in user code", 1, "Same crash 1 of 4; the other replays diverged and said so."],
+    ["queue-race", "main frees the queue too early", 1, "Varies by design: see the breakdown below."], ["pbzip2", "real pbzip2 0.9.4, delays added", 1, "Same crash in 3 of 9 crashing rounds: see below."],
+    ["cpp", "C++ uncaught exception", 0, SAME], ["rust-panic", "Rust panic", 0, "Same exit code."], ["rust-segv", "Rust unsafe NULL write", 0, SAME],
+    ["go-panic", "Go nil pointer panic", 1, "Same fault 1 of 4 in the last run, otherwise a divergence: the Go runtime's threads race in user space."],
+    ["py-exc", "Python uncaught exception", 0, "Same exit code."], ["py-segv", "Python NULL write via ctypes", 0, SAME],
+    ["redis", "Redis DEBUG SEGFAULT", 1, "Same fault every time, then diverges inside Redis's crash handler."]
+  ];
+  var tiles = $("#crashTiles"), cd = $("#crashDesc");
+  CR.forEach(function (c) {
+    var b = document.createElement("button"); b.textContent = c[0]; if (c[2]) b.className = "part"; b.setAttribute("aria-pressed", "false");
+    b.onclick = function () { $$("button", tiles).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); cd.innerHTML = "<b>" + esc(c[0]) + "</b> · " + esc(c[1]) + " → " + esc(c[3]); };
+    tiles.appendChild(b);
   });
-  data.forEach(function (d, i) {
-    var y = 22 + i * 42, w = sx(d[1]) - x0, isS = d[0] === "sysrr";
-    var g = svg("g", {}, c);
-    var r = svg("rect", { x: x0, y: y, width: Math.max(0, w - 2), height: 26, rx: 4, fill: isS ? "var(--tool)" : "var(--line-strong)" }, g);
-    svg("rect", { x: x0, y: y, width: 6, height: 26, fill: isS ? "var(--tool)" : "var(--line-strong)" }, g);
-    var tl = svg("text", { x: x0 - 10, y: y + 17, "text-anchor": "end", "font-size": 12.5, fill: "var(--ink)", "font-weight": isS ? 600 : 400 }, g); tl.textContent = d[0];
-    var tv = svg("text", { x: sx(d[1]) + 6, y: y + 17, "font-size": 12.5, fill: "var(--ink)", "font-weight": 600 }, g); tv.textContent = d[1];
-    var title = svg("title", {}, g); title.textContent = d[0] + ": " + d[1] + " ms" + (d[0] !== "no recorder" ? " (" + (d[1] / 109).toFixed(1) + "× baseline)" : "");
-  });
+  cd.innerHTML = '<span class="note">27 of 32 are reliable on both machines. The 5 that aren\'t all depend on which thread wins a race in user code.</span>';
+  var QR = [[13, "var(--good)", "live crashed · replay: same crash"], [2, "var(--tool)", "live crashed · replay didn't, and reported it went another way"], [3, "var(--prog)", "live exited 0 · replay crashed, and reported the live run exited normally"]];
+  $("#qrBar").innerHTML = QR.map(function (q) { return '<span style="flex:' + q[0] + ';background:' + q[1] + ';color:var(--surface)">' + q[0] + "</span>"; }).join("");
+  $("#qrKey").innerHTML = QR.map(function (q) { return '<div><i style="background:' + q[1] + '"></i><span>' + esc(q[2]) + "</span></div>"; }).join("");
 })();
 
 })();
