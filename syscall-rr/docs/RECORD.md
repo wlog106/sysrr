@@ -9,12 +9,12 @@ side (sysrr_replay, ADDFD, cross-machine restore) is in **REPLAY.md**.
 
 Project dir: `~/src/ebpf-dev/syscall-rr` (it was `~/ebpf-dev/syscall-rr`
 before 2026-11; old notes and the guide may still say that).
-Walkthrough for newcomers (interactive): `../docs/index.html`, published at
-https://wlog106.github.io/sysrr/ (it replaced `docs/tour.html`).
-Study guides: record side https://claude.ai/artifact/6ZebwgVF4vFLJRKdhWRsFA,
-replay side `docs/replay-guide.html`, published at
-https://claude.ai/artifact/BrqbnVeMN3qqisG1nxenKb (publish the same file
-path to update it; from another conversation pass that URL).
+Walkthrough for newcomers (interactive): `docs/index.html` at the repo root,
+published at https://wlog106.github.io/sysrr/ (it replaced `docs/tour.html`).
+Study guides: the recorder guide https://claude.ai/artifact/6ZebwgVF4vFLJRKdhWRsFA, the replay guide
+https://claude.ai/artifact/BrqbnVeMN3qqisG1nxenKb and the code tree
+https://claude.ai/artifact/BnBvEMxnq7uR17txvfNkwG (private artifacts; their HTML is no longer
+kept in the repo, so to update one, read it back from its artifact first).
 
 ## Goal
 
@@ -60,8 +60,7 @@ podman 5.4.2 + crun 1.21, criu 4.1.1. User xuanhh, passwordless sudo.
 | `tests/perl_target.pl`, `py_async_target.py`, `py_threads_target.py`, `py_mp_target.py` | Perl; Python asyncio; Python threads (GIL); multiprocessing |
 | `tests/test_memcached.sh`, `mc_client.pl` | memcached 1.6, 4 worker threads, 4 parallel clients, dataset compared (`MODE=race`: clients share keys) |
 | `tests/test_redis.sh` | redis 7: record, checkpoint, redis-benchmark, restore, replay -S -e live, compare DEBUG DIGEST (REMOTE= supported) |
-| `docs/guide.html` | record-side study guide (published artifact) |
-| `docs/replay-guide.html` | replay-side guide with self-test (published artifact) |
+| `docs/DESIGN.md`, `docs/RECORD.md`, `docs/REPLAY.md` | how it works; record-side and replay-side notes (this file) |
 
 ## Record side: key facts
 

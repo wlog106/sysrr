@@ -17,7 +17,7 @@
 #
 # MODE=race puts all the clients on the same keys.  Then two requests for one key
 # can reach two threads within microseconds, and which one went first is not in
-# the log: the replay may diverge, and says so (REPLAY.md, limitations).
+# the log: the replay may diverge, and says so (docs/REPLAY.md, limitations).
 #
 # Environment: REPLAY_OPTS (default -T), REMOTE=host, SSH="ssh -i key", OUT, CLIENTS, OPS, MODE
 set -e -o pipefail
@@ -110,7 +110,7 @@ if [ -n "$REMOTE" ]; then
 	fi
 fi
 WHERE=$(R hostname)
-R "sudo podman run --rm $IMG true"      # load podman's AppArmor profile there (REPLAY.md)
+R "sudo podman run --rm $IMG true"      # load podman's AppArmor profile there (docs/REPLAY.md)
 
 echo "--- restore on $WHERE, left stopped"
 PID2=$(R "echo leave-stopped | sudo tee $CONF >/dev/null;

@@ -10,7 +10,7 @@
  *   pool_target burst   all six at once (pthread_cond_broadcast): four workers
  *                       wake together and take the lock within nanoseconds of
  *                       each other.  The log cannot always tell who was first
- *                       (REPLAY.md, limitations): the replay may diverge, and
+ *                       (docs/REPLAY.md, limitations): the replay may diverge, and
  *                       must say so.
  */
 #define _GNU_SOURCE

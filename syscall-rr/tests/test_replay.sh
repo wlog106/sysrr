@@ -51,7 +51,7 @@
 #   IMG=docker.io/library/python:3.12-slim   another image
 #
 # The clocksource is switched to acpi_pm for the run, on both machines, so
-# that clock_gettime is a real syscall (DESIGN.md, "vDSO calls are not
+# that clock_gettime is a real syscall (docs/DESIGN.md, "vDSO calls are not
 # syscalls").
 set -e -o pipefail
 cd "$(dirname "$0")"

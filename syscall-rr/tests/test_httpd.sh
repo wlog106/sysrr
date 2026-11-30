@@ -115,7 +115,7 @@ if [ -n "$REMOTE" ]; then
 	fi
 fi
 WHERE=$(R hostname)
-R "sudo podman run --rm $IMG true"      # load podman's AppArmor profile there (REPLAY.md)
+R "sudo podman run --rm $IMG true"      # load podman's AppArmor profile there (docs/REPLAY.md)
 
 # restore the checkpoint as $DST, left stopped, and replay it live with flips $1
 replay_live() {

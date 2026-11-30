@@ -1,6 +1,6 @@
 /* A timer signal interrupts the program 30 times a second; its handler changes
  * what the program prints.  The replay disarms the restored timer and delivers
- * each recorded signal at the syscall it interrupted (REPLAY.md, "Signals from
+ * each recorded signal at the syscall it interrupted (docs/REPLAY.md, "Signals from
  * the log").  Until 2026-11-12 signals were not replayed and this target could
  * only check that the failure was reported.
  */

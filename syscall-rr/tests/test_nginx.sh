@@ -16,7 +16,7 @@
 # checkpoint (request ids, times, worker pids, connection numbers), and B
 # then answers a real request.
 #
-# Environment: REPLAY_OPTS (default -T; -S fails ~1 in 3, see REPLAY.md), REMOTE=host, SSH="ssh -i key", OUT, N
+# Environment: REPLAY_OPTS (default -T; -S fails ~1 in 3, see docs/REPLAY.md), REMOTE=host, SSH="ssh -i key", OUT, N
 set -e -o pipefail
 cd "$(dirname "$0")"
 DIR=$PWD
@@ -114,7 +114,7 @@ if [ -n "$REMOTE" ]; then
 	fi
 fi
 WHERE=$(R hostname)
-# load podman's AppArmor profile there (see REPLAY.md, "AppArmor")
+# load podman's AppArmor profile there (see docs/REPLAY.md, "AppArmor")
 R "sudo podman run --rm --image-volume ignore $IMG true"
 
 echo "--- restore on $WHERE, left stopped"

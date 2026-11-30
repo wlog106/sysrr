@@ -199,9 +199,6 @@ More detail:
 
 - `docs/index.html` (published at https://wlog106.github.io/sysrr/): the
   interactive tour. Start here: a map of the whole tool, then one diagram per part.
-- `syscall-rr/DESIGN.md`: how everything works
-- `syscall-rr/RECORD.md`: the recording side
-- `syscall-rr/REPLAY.md`: the replay side, test results and known limits
-- `syscall-rr/docs/`: detailed guides (HTML). `guide.html` and
-  `replay-guide.html` go into detail. `code-tree.html` lists every function,
-  struct and map, grouped by what it does, with links to the source lines.
+- `syscall-rr/docs/DESIGN.md`: how everything works
+- `syscall-rr/docs/RECORD.md`: the recording side
+- `syscall-rr/docs/REPLAY.md`: the replay side, test results and known limits

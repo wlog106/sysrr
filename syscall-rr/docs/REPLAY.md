@@ -3,9 +3,9 @@
 Companion of RECORD.md (goal, environment, files, record side). Same
 purpose: the **facts, decisions, results and traps** of `sysrr_replay`, so
 they survive a context reset. DESIGN.md "Replay" explains the mechanisms;
-the study guide is `docs/replay-guide.html`, published at
-https://claude.ai/artifact/BrqbnVeMN3qqisG1nxenKb (publish the same file
-path to update it; from another conversation pass that URL). Keep this
+the study guide is the private artifact
+https://claude.ai/artifact/BrqbnVeMN3qqisG1nxenKb (its HTML is no longer in
+the repo; to update it, read it back from the artifact first). Keep this
 file current when the replay changes.
 
 Status (2026-11-20): compared with Gemini's crr (a rewrite of the same tool made with Gemini for comparison, kept outside this repo; section below), took -C and
@@ -614,7 +614,7 @@ Fixed:
   count reset (a signal landing then was lost, and the test passed vacuously).
 Not fixed (noted): a signal pending at the checkpoint whose handler has
 SA_NODEFER is not in SigBlk inside its handler, so the first notification would
-deliver it a second time; docs/code-tree.html still lists 29 tests and the line
+deliver it a second time; the code tree then still listed 29 tests and the line
 numbers of commit 77c5a0d (its links point at that commit, so they still land).
 Suite after the fixes: 30 of 30 (with the recorder fix), signal tests 2 of 2 each
 after the replay fixes.
