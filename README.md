@@ -16,7 +16,6 @@ ckpt.tar.gz -----------------------------> restore (leave-stopped) -> pid
 
 - `docs/`: an interactive tour of the tool for presenting it (`docs/index.html`, served by GitHub Pages)
 - `syscall-rr/`: the tool, its tests and its notes
-- `hello/`: a minimal libbpf example, used to check the build setup
 
 ## What you need
 
@@ -198,10 +197,11 @@ works). Rows whose binary is missing fail.
 
 More detail:
 
+- `docs/index.html` (published at https://wlog106.github.io/sysrr/): the
+  interactive tour. Start here: a map of the whole tool, then one diagram per part.
 - `syscall-rr/DESIGN.md`: how everything works
 - `syscall-rr/RECORD.md`: the recording side
 - `syscall-rr/REPLAY.md`: the replay side, test results and known limits
-- `syscall-rr/docs/`: guides (HTML). `tour.html` is the place to start: it
-  walks through recording and replay one click at a time. `guide.html` and
+- `syscall-rr/docs/`: detailed guides (HTML). `guide.html` and
   `replay-guide.html` go into detail. `code-tree.html` lists every function,
   struct and map, grouped by what it does, with links to the source lines.
