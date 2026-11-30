@@ -9,8 +9,8 @@ side (sysrr_replay, ADDFD, cross-machine restore) is in **REPLAY.md**.
 
 Project dir: `~/src/ebpf-dev/syscall-rr` (it was `~/ebpf-dev/syscall-rr`
 before 2026-11; old notes and the guide may still say that).
-Walkthrough for newcomers (interactive, 2026-11-12): `docs/tour.html`,
-https://claude.ai/artifact/YJn3muzGnxV1wMH1Sd2ycT.
+Walkthrough for newcomers (interactive): `../docs/index.html`, published at
+https://wlog106.github.io/sysrr/ (it replaced `docs/tour.html`).
 Study guides: record side https://claude.ai/artifact/6ZebwgVF4vFLJRKdhWRsFA,
 replay side `docs/replay-guide.html`, published at
 https://claude.ai/artifact/BrqbnVeMN3qqisG1nxenKb (publish the same file

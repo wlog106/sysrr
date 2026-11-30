@@ -202,7 +202,6 @@ More detail:
 - `syscall-rr/DESIGN.md`: how everything works
 - `syscall-rr/RECORD.md`: the recording side
 - `syscall-rr/REPLAY.md`: the replay side, test results and known limits
-- `syscall-rr/docs/`: guides (HTML). `tour.html` walks through recording and
-  replay one click at a time. `guide.html` and
+- `syscall-rr/docs/`: detailed guides (HTML). `guide.html` and
   `replay-guide.html` go into detail. `code-tree.html` lists every function,
   struct and map, grouped by what it does, with links to the source lines.
