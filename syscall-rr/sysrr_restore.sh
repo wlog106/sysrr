@@ -62,7 +62,8 @@ trap put_back EXIT
 trap 'exit 130' INT TERM
 mkdir -p /etc/criu
 # Other tools' action scripts stay out of this restore: a hook that freezes or
-# attaches to the restored task (crr installs one) would fight the replay.
+# attaches to the restored task (crr, a rewrite of this tool made with Gemini for
+# comparison, installs one) would fight the replay.
 if [ -e $BAK ] && grep -q '^[[:space:]]*action-script' $BAK; then
 	echo "sysrr_restore: action-script lines of $CONF left out for this restore" >&2
 fi

@@ -8,7 +8,7 @@ https://claude.ai/artifact/BrqbnVeMN3qqisG1nxenKb (publish the same file
 path to update it; from another conversation pass that URL). Keep this
 file current when the replay changes.
 
-Status (2026-11-20): compared with Gemini's crr (section below), took -C and
+Status (2026-11-20): compared with Gemini's crr (a rewrite of the same tool made with Gemini for comparison, kept outside this repo; section below), took -C and
 sysrr_restore.sh, checkpoint-signal delivery, code review fixes; suite 30 tests.
 Status (2026-11-12): 11 more targets added to the suite (25 tests); they found
 the bugs listed under "More targets (2026-11-12)". `-T` changed a lot: read that

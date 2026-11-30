@@ -62,7 +62,6 @@ podman 5.4.2 + crun 1.21, criu 4.1.1. User xuanhh, passwordless sudo.
 | `tests/test_redis.sh` | redis 7: record, checkpoint, redis-benchmark, restore, replay -S -e live, compare DEBUG DIGEST (REMOTE= supported) |
 | `docs/guide.html` | record-side study guide (published artifact) |
 | `docs/replay-guide.html` | replay-side guide with self-test (published artifact) |
-| `docs/old/` | the longer guides from before the 2026-11-06 simplification (diagrams, line-by-line detail) |
 
 ## Record side: key facts
 
@@ -193,7 +192,7 @@ sets follow, so every process in it is recorded.  Trap found on the way: podman
 writes the pid and the newline in two writes; closing the pipe after the first
 read killed podman with SIGPIPE and lost a good answer (read to EOF now).
 
-Overhead compared with Gemini's crr (REPLAY.md, "Compared with Gemini's crr"):
+Overhead compared with Gemini's crr (a rewrite of the same tool made with Gemini for comparison, kept outside this repo; REPLAY.md, "Compared with Gemini's crr"):
 the namespace ids are now looked up once per thread and kept in task storage
 (`ns_ok`, cleared after a successful execve, since a non-leader thread that
 execs takes the leader's id), and a buffer that fits one chunk skips bpf_loop.
