@@ -1,3 +1,4 @@
+cd "$(dirname "$0")"   # raw_sysrr is built here, sysrr one level up
 sleep 100000 &
 SLEEP_PID=$!
 
@@ -17,8 +18,8 @@ sleep 1
 run_dd
 sudo kill -INT $TRACER; wait $TRACER 2>/dev/null
 
-echo "== old tracepoint version =="
-sudo ./sysrr $SLEEP_PID > /dev/null &
+echo "== sysrr =="
+sudo ../sysrr -p $SLEEP_PID -o /dev/null &
 TRACER=$!
 sleep 1
 run_dd

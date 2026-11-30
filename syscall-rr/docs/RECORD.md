@@ -42,22 +42,22 @@ podman 5.4.2 + crun 1.21, criu 4.1.1. User xuanhh, passwordless sudo.
 | `sysrr_replay.c` | replayer (seccomp user notification supervisor) |
 | `sysrr.h` | log format shared by all |
 | `tests/run_all.sh` | **the test suite: start here.** Every target, one results table (`REMOTE=`, `ROUNDS=`, name filters) |
-| `tests/sc_target.c`, `sc_known.txt` | syscall conformance: about 100 cases, one line + output hash each; a gap names its syscall; known limits listed in the txt |
-| `tests/fork_target.c`, `thread_target.c` | hundreds of new processes / threads inside a generation |
-| `tests/rand_target.c` | glibc getrandom via the vDSO: not in the log (known limit) |
-| `tests/exit_target.c`, `signal_target.c` | target ends or crashes inside the recording; async signal (must be reported) |
-| `tests/sh_target.sh`, `py_target.py` | dash script (SIGCHLD timing: may diverge, must end by itself); single-threaded Python (subprocess, late dlopen, SQLite) |
+| `tests/targets/sc_target.c`, `tests/lib/sc_known.txt` | syscall conformance: about 100 cases, one line + output hash each; a gap names its syscall; known limits listed in the txt |
+| `tests/targets/fork_target.c`, `thread_target.c` | hundreds of new processes / threads inside a generation |
+| `tests/targets/rand_target.c` | glibc getrandom via the vDSO: not in the log (known limit) |
+| `tests/targets/exit_target.c`, `signal_target.c` | target ends or crashes inside the recording; async signal (must be reported) |
+| `tests/targets/sh_target.sh`, `py_target.py` | dash script (SIGCHLD timing: may diverge, must end by itself); single-threaded Python (subprocess, late dlopen, SQLite) |
 | `tests/test_ckpt.sh` | record across a checkpoint (old, record-only) |
 | `tests/test_race.sh`, `race_target.c` | race check (`sysrr -r`) |
 | `tests/test_replay.sh`, `tamper_log.py` | record → checkpoint → restore → replay, plus tampered-log negative test |
-| `tests/mt_target.c` | 2-thread target for `-S` (strict order) |
-| `tests/fd_target.c` | creates fds after the checkpoint and mmaps one (needs ADDFD; `-N` shows the failure) |
-| `tests/test_nginx.sh`, `tests/nginx/nginx.conf` | nginx master + 2 workers recorded with `-f`, replayed with `-T`, access/error logs compared |
-| `tests/net_target.c`, `file_target.c` | TCP/UDP over loopback with epoll; a file tree with big reads, listings, rename, links |
-| `tests/reexec_target.c`, `sigsync_target.c` | execve of itself every few rounds; signals a program sends itself (raise, SIGPIPE, SIGSEGV, sigqueue, sigwaitinfo) |
-| `tests/sigext_target.c` | signals from outside (test_replay.sh `KICK=USR1+TERM` sends them with podman kill) |
-| `tests/pool_target.c` | thread pool (mutex + condition variable); `burst` argument wakes all workers at once |
-| `tests/perl_target.pl`, `py_async_target.py`, `py_threads_target.py`, `py_mp_target.py` | Perl; Python asyncio; Python threads (GIL); multiprocessing |
+| `tests/targets/mt_target.c` | 2-thread target for `-S` (strict order) |
+| `tests/targets/fd_target.c` | creates fds after the checkpoint and mmaps one (needs ADDFD; `-N` shows the failure) |
+| `tests/test_nginx.sh`, `tests/servers/nginx.conf` | nginx master + 2 workers recorded with `-f`, replayed with `-T`, access/error logs compared |
+| `tests/targets/net_target.c`, `file_target.c` | TCP/UDP over loopback with epoll; a file tree with big reads, listings, rename, links |
+| `tests/targets/reexec_target.c`, `sigsync_target.c` | execve of itself every few rounds; signals a program sends itself (raise, SIGPIPE, SIGSEGV, sigqueue, sigwaitinfo) |
+| `tests/targets/sigext_target.c` | signals from outside (test_replay.sh `KICK=USR1+TERM` sends them with podman kill) |
+| `tests/targets/pool_target.c` | thread pool (mutex + condition variable); `burst` argument wakes all workers at once |
+| `tests/targets/perl_target.pl`, `py_async_target.py`, `py_threads_target.py`, `py_mp_target.py` | Perl; Python asyncio; Python threads (GIL); multiprocessing |
 | `tests/test_memcached.sh`, `mc_client.pl` | memcached 1.6, 4 worker threads, 4 parallel clients, dataset compared (`MODE=race`: clients share keys) |
 | `tests/test_redis.sh` | redis 7: record, checkpoint, redis-benchmark, restore, replay -S -e live, compare DEBUG DIGEST (REMOTE= supported) |
 | `docs/DESIGN.md`, `docs/RECORD.md`, `docs/REPLAY.md` | how it works; record-side and replay-side notes (this file) |
@@ -119,7 +119,7 @@ podman 5.4.2 + crun 1.21, criu 4.1.1. User xuanhh, passwordless sudo.
 * **Output table (extended 2026-11-06)**: about 40 calls were missing from
   `capture_exit`: statfs, xattr, F_GETLK, sendfile/copy_file_range/splice
   offsets, timers, SysV/POSIX IPC, getgroups, capget, sched_get*, mincore,
-  recvmmsg/sendmmsg, plus generic `_IOR` ioctls. `tests/sc_target` checks them.
+  recvmmsg/sendmmsg, plus generic `_IOR` ioctls. `tests/targets/sc_target` checks them.
   recvmmsg tags pieces of message i with arg = 8 + i. Still missing:
   `semctl(GETALL)` (size known only in the kernel).
 * **recvmsg's input msghdr uses idx 0xfffe (fixed 2026-11-06)**: it had idx 0,

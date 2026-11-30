@@ -9,7 +9,7 @@ NAME=rrtest
 mkdir -p "$OUT"
 
 sudo podman rm -f -t 0 $NAME >/dev/null 2>&1 || true
-sudo podman run -d --name $NAME -v "$PWD":/t:ro docker.io/library/debian:trixie-slim /t/ckpt_target >/dev/null
+sudo podman run -d --name $NAME -v "$PWD":/t:ro docker.io/library/debian:trixie-slim /t/targets/ckpt_target >/dev/null
 PID=$(sudo podman inspect -f '{{.State.Pid}}' $NAME)
 echo "container $NAME, target host pid $PID"
 

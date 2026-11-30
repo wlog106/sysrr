@@ -1,6 +1,6 @@
 #!/bin/bash
 # Record + checkpoint + restore + replay of a multi-process server: nginx,
-# one master and 2 worker processes (tests/nginx/nginx.conf, reuseport so
+# one master and 2 worker processes (tests/servers/nginx.conf, reuseport so
 # both workers accept connections).
 #
 #   container A: nginx master + 2 workers, sysrr -f records the whole tree
@@ -61,7 +61,7 @@ sudo podman rm -f -v -t 0 $SRC >/dev/null 2>&1 || true
 R "sudo podman rm -f -v -t 0 $DST >/dev/null 2>&1; true"
 
 echo "--- start nginx (on $(hostname))"
-sudo podman run -d --name $SRC -v "$DIR/nginx/nginx.conf":/etc/nginx/nginx.conf:ro $IMG >/dev/null
+sudo podman run -d --name $SRC -v "$DIR/servers/nginx.conf":/etc/nginx/nginx.conf:ro $IMG >/dev/null
 for i in $(seq 50); do
 	sudo podman exec $SRC curl -sf -o /dev/null localhost/ && break
 	sleep 0.1

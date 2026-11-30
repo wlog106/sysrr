@@ -715,7 +715,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 56px; color: var
       <span class="note">5.6× vs 2.9×. Waking the reader on every record cost an interrupt and a context switch each time, and still lost up to ~2,000 records. Now it wakes at ¼ full or every 10 ms. The <code>-r</code> race check adds about 11%.</span>
     </div>
   </div>
-  <div class="rerun"><span>rerun</span><code>./bench_overhead.sh 5 2000000</code><code>./exp_overhead_to_other_process.sh</code></div>
+  <div class="rerun"><span>rerun</span><code>bench/bench_overhead.sh 5 2000000</code><code>bench/exp_overhead_to_other_process.sh</code></div>
 </section>
 
 <!-- RESULTS: THREADS -->

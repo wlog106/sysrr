@@ -57,7 +57,7 @@ echo acpi_pm | sudo tee $CS >/dev/null
 R "echo acpi_pm | sudo tee $CS >/dev/null; sudo podman rm -f -t 0 $DST >/dev/null 2>&1; true"
 sudo podman rm -f -t 0 $SRC >/dev/null 2>&1
 
-sudo podman run -d --name $SRC --image-volume ignore ${PODMAN_OPTS:-} -v "$DIR":/t:ro $IMG ${TARGET_CMD:-/t/$TARGET} "$@" >/dev/null || { echo "VERDICT setup: run failed"; exit 1; }
+sudo podman run -d --name $SRC --image-volume ignore ${PODMAN_OPTS:-} -v "$DIR":/t:ro $IMG ${TARGET_CMD:-/t/targets/$TARGET} "$@" >/dev/null || { echo "VERDICT setup: run failed"; exit 1; }
 PID=$(sudo podman inspect -f '{{.State.Pid}}' $SRC)
 sudo ../sysrr $FOLLOW -p "$PID" -o "$OUT/rec.log" 2>"$OUT/sysrr.err" &
 sleep ${CKPT_AT:-2}

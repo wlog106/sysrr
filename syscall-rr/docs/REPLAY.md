@@ -198,7 +198,7 @@ ckpt.tar.gz -----------------------------> restore (leave-stopped) -> pid
 
 ## nginx (2026-11-03): tests/test_nginx.sh
 
-* nginx 1.27.5 image, `tests/nginx/nginx.conf`: `worker_processes 2`,
+* nginx 1.27.5 image, `tests/servers/nginx.conf`: `worker_processes 2`,
   `listen 80 reuseport` (each worker its own listen socket, both get
   connections), access log line with `$request_id` (PRNG state),
   `$msec`, `$pid`, `$connection/$connection_requests`, error log to stderr.
@@ -411,8 +411,8 @@ them from the REC_SIGNAL records; `-v` prints each delivery.
   so at the first notification SigBlk no longer means "restored inside its
   handler": the remaining leading signals are all delivered (code review find:
   a second SIGUSR1 held during the first handler was dropped).
-  Test `sig-ckpt` (tests/sigckpt_target.c; CKPT_KICK=USR1 sends the
-  signal from a CRIU action script at post-dump, tests/ckpt_kick.sh): the old
+  Test `sig-ckpt` (tests/targets/sigckpt_target.c; CKPT_KICK=USR1 sends the
+  signal from a CRIU action script at post-dump, tests/lib/ckpt_kick.sh): the old
   replayer diverges at the first write ("signals 0" instead of "signals 1:
   74042352"), the new one is exact. Other leading signals still go out at the
   first syscall: exact if they interrupted that call (recorded rip = the call's
@@ -435,7 +435,7 @@ them from the REC_SIGNAL records; `-v` prints each delivery.
 
 ## Processes and threads together (2026-11-12/13)
 
-* `tests/mpmt_target.c` (2 worker processes x 3 threads, plus short-lived
+* `tests/targets/mpmt_target.c` (2 worker processes x 3 threads, plus short-lived
   processes with threads; suite test `procs+thr`): 6 of 6 fresh runs after one
   fix: "a stretch that ends waiting for a mutex goes behind the holder" is
   decided at replay time (`lock_free_yet`: read the lock word; move the record
@@ -723,7 +723,7 @@ runs missed: watch it; if it stays this high, A/B against b4a5276.
 * Signals, io_uring, shared memory written by others, rdtsc, vDSO time: not
   replayed. Signal-interrupted records are skipped. A real SIGCHLD still
   arrives, at its own time: dash's control flow depends on it, so shell scripts
-  often diverge (reported; tests/sh_target.sh checks it never hangs).
+  often diverge (reported; tests/targets/sh_target.sh checks it never hangs).
 * **vDSO getrandom (found 2026-11-06)**: with kernel >= 6.11 and glibc >= 2.41,
   glibc's getrandom() makes the bytes in user space, so they are not in the log.
   The state is in the process's memory, so a same-machine replay gets the same
@@ -732,7 +732,7 @@ runs missed: watch it; if it stays this high, A/B against b4a5276.
   (`from_vdso`, instruction pointer inside [vdso]). A programme calling the raw
   syscall or reading /dev/urandom is fine. No per-process way to turn the vDSO
   off; booting the record machine with `vdso=0` would turn it into syscalls
-  (clock too), not tried. tests/rand_target.c.
+  (clock too), not tried. tests/targets/rand_target.c.
 * Who won a contended lock, and which of two overlapping stretches of user code
   touched shared memory first, is not in the log. `-T` guesses from the futex
   calls and the stretch ends; `sysrr_search.sh` tries the other guesses where a
@@ -773,7 +773,7 @@ Run with ROUNDS=, REMOTE=, name filters. Reliable on both machines: everything e
 race-memory, queue-race, pbzip2, Go and Redis's crash handler.
 Last full suite: 14 of 14, 2 rounds, both machines (2026-11-06). See the guide's table.
 
-* **queue-race** (tests/queue_race_target.c, READ_US tuned for a mix), last run, 18 rounds
+* **queue-race** (tests/targets/queue_race_target.c, READ_US tuned for a mix), last run, 18 rounds
   past setup: live crashed 15 (13 same-death, 2 reported another way), live exit 0: 3 (replay
   crashed, report says so). A later 12 rounds after output moved to /dev/null, on a different
   timing mix: 12 ran, 3 same-death, 3 same-fault with hidden crash, the rest reported.
@@ -783,7 +783,7 @@ Last full suite: 14 of 14, 2 rounds, both machines (2026-11-06). See the guide's
   signal_deliver saw it. The thread's own exit status has no signal in it, which is how
   `own_end()` detects this. The same check tells a normal exit_group or a default-action
   shortcut (the kernel SIGKILLs the threads) from a real SIGKILL.
-* **Real pbzip2 0.9.4** (tests/real/pbzip2, user approved 2026-11-06): source from a third-party
+* **Real pbzip2 0.9.4** (tests/targets/real/pbzip2, user approved 2026-11-06): source from a third-party
   GitHub copy (guoyuqi020, same as HiGGBORN), audited for calls beyond compression, not compared
   with the official tarball; three added sleep(10) removed; run in containers only. Unmodified:
   0 crashes of 365. pbzip2_delay (-DBUG_WORKER_US=150000 -DBUG_MAIN_US=130000, forced timing):

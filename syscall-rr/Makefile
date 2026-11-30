@@ -6,12 +6,14 @@ BPF_CFLAGS := -g -O2 -target bpf -mcpu=v3 -D__TARGET_ARCH_$(ARCH) -I/usr/include
 CFLAGS    ?= -g -O2 -Wall
 LIBBPF    := $(shell pkg-config --libs libbpf)
 
-APPS := sysrr sysrr_dump sysrr_replay raw_sysrr
+APPS  := sysrr sysrr_dump sysrr_replay
+BENCH := bench/raw_sysrr
 
-TARGETS := tests/ckpt_target tests/sigckpt_target tests/mpmt_target tests/sigext_target tests/net_target tests/file_target tests/reexec_target tests/sigsync_target tests/pool_target tests/race_target tests/mt_target tests/fd_target tests/sc_target \
-	   tests/fork_target tests/thread_target tests/signal_target tests/exit_target tests/rand_target tests/crash_target tests/queue_race_target
+TARGETS := $(addprefix tests/targets/, ckpt_target sigckpt_target mpmt_target sigext_target net_target file_target \
+	   reexec_target sigsync_target pool_target race_target mt_target fd_target sc_target fork_target thread_target \
+	   signal_target exit_target rand_target crash_target queue_race_target)
 
-all: $(APPS) $(TARGETS)
+all: $(APPS) $(BENCH) $(TARGETS)
 
 ../vmlinux.h:
 	$(BPFTOOL) btf dump file /sys/kernel/btf/vmlinux format c > $@
@@ -34,14 +36,14 @@ sysrr_dump: sysrr_dump.c sysrr.h syscall_names.h
 sysrr_replay: sysrr_replay.c sysrr.h syscall_names.h podman_pid.h
 	$(CC) $(CFLAGS) $< -o $@
 
-raw_sysrr: raw_sysrr.c raw_sysrr.skel.h
+bench/raw_sysrr: bench/raw_sysrr.c bench/raw_sysrr.skel.h
 	$(CC) $(CFLAGS) $< -o $@ $(LIBBPF)
 
 $(TARGETS): %: %.c
 	$(CC) $(CFLAGS) -pthread $< -o $@ -lrt
 
 clean:
-	rm -f *.bpf.o *.skel.h syscall_names.h $(APPS) $(TARGETS)
+	rm -f *.bpf.o *.skel.h bench/*.bpf.o bench/*.skel.h syscall_names.h $(APPS) $(BENCH) $(TARGETS)
 
 .PHONY: all clean
 .SECONDARY:

@@ -39,7 +39,7 @@ R() {
 	if [ -n "$REMOTE" ]; then $SSH "$REMOTE" "cd '$DIR' && $*"; else bash -c "$*"; fi
 }
 put() { [ -z "$REMOTE" ] || sudo cat "$1" | $SSH "$REMOTE" "cat > '$1'"; }
-mc() { sudo podman exec -i "$1" perl - "${@:2}" <mc_client.pl; }
+mc() { sudo podman exec -i "$1" perl - "${@:2}" <servers/mc_client.pl; }
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -101,7 +101,7 @@ sudo podman rm -f -t 0 $SRC >/dev/null
 
 if [ -n "$REMOTE" ]; then
 	echo "--- copy to $REMOTE: sysrr_replay, client, checkpoint, log"
-	tar -C .. -cf - sysrr_replay tests/mc_client.pl | $SSH "$REMOTE" "tar -C '$DIR/..' -xf -"
+	tar -C .. -cf - sysrr_replay tests/servers/mc_client.pl | $SSH "$REMOTE" "tar -C '$DIR/..' -xf -"
 	put "$OUT/ckpt.tar.gz"
 	put "$OUT/rec.log"
 	if ! $SSH "$REMOTE" "sudo podman image exists $IMG"; then
@@ -130,7 +130,7 @@ R "cat '$OUT/replay.raw'" >"$OUT/replay.txt"; grep -v '^#' "$OUT/replay.txt" | t
 
 fail=0
 if grep -q 'end of the recording reached' "$OUT/replay.txt"; then
-	R "sudo podman exec -i $DST perl - dump <mc_client.pl" >"$OUT/dump_b.txt" || true
+	R "sudo podman exec -i $DST perl - dump <servers/mc_client.pl" >"$OUT/dump_b.txt" || true
 	echo "replayed B: $(grep -c ^VALUE "$OUT/dump_b.txt") keys, md5 $(md5sum <"$OUT/dump_b.txt" | cut -c1-16)"
 	cmp -s "$OUT/dump_a.txt" "$OUT/dump_b.txt" || { echo "FAIL: dataset differs"; fail=1; }
 else

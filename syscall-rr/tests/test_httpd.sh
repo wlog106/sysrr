@@ -40,7 +40,7 @@ R() {
 	if [ -n "$REMOTE" ]; then $SSH "$REMOTE" "cd '$DIR' && $*"; else bash -c "$*"; fi
 }
 put() { [ -z "$REMOTE" ] || sudo cat "$1" | $SSH "$REMOTE" "cat > '$1'"; }
-hc() { sudo podman exec -i "$1" perl - "${@:2}" <httpd_client.pl; }
+hc() { sudo podman exec -i "$1" perl - "${@:2}" <servers/httpd_client.pl; }
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
