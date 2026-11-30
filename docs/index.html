@@ -696,17 +696,17 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 56px; color: var
   <div class="two">
     <div class="stage">
       <h3>1 million one-byte syscalls</h3><span class="note">ms, median of 5 runs, 2026-11-20</span>
-      <div class="svgbox"><svg class="chart" id="ohMain" role="img" aria-label="Bar chart: no recorder 109 ms, crr 272 ms, sysrr before 2026-11-20 299 ms, sysrr 293 ms."></svg></div>
+      <div class="svgbox"><svg class="chart" id="ohMain" role="img" aria-label="Bar chart: no recorder 109 ms, sysrr before 2026-11-20 299 ms, sysrr 293 ms."></svg></div>
       <span class="note">sysrr takes 2.7× as long as no recorder here; "older" is before 2026-11-20.</span>
     </div>
     <div class="stage">
       <h3>Cost per syscall, by hook</h3><span class="note">ns, timing each BPF program</span>
-      <div class="svgbox"><svg class="chart" id="ohHook" role="img" aria-label="Bar chart: at syscall entry sysrr 98 ns and crr 62 ns; at exit sysrr 120 ns and crr 130 ns."></svg></div>
-      <span class="note">Entry costs more because sysrr copies every write's bytes. That copy is what lets the replay catch a wrong write, so it stays.</span>
+      <div class="svgbox"><svg class="chart" id="ohHook" role="img" aria-label="Bar chart: the program at syscall entry takes 98 ns, the one at exit 120 ns."></svg></div>
+      <span class="note">Entry copies what the program hands the kernel, such as a write's bytes: the copy that lets the replay catch a wrong write. Exit copies what the kernel gave back and writes the record.</span>
     </div>
     <div class="stage">
       <h3>Other processes on the machine</h3><span class="note">the same dd, not recorded, while a recorder watches an idle target · ms</span>
-      <div class="svgbox"><svg class="chart" id="ohOther" role="img" aria-label="Bar chart: no recorder 103 ms, sysrr 132 ms, crr 148 ms."></svg></div>
+      <div class="svgbox"><svg class="chart" id="ohOther" role="img" aria-label="Bar chart: no recorder 103 ms, sysrr 132 ms."></svg></div>
       <span class="note">The tracepoints fire for every syscall on the machine; a non-target pays a couple of compares, about 0.03 µs.</span>
     </div>
     <div class="stage">
@@ -762,32 +762,6 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 56px; color: var
     </div>
   </div>
   <div class="rerun"><span>rerun</span><code>tests/run_crashes.sh</code><code>ROUNDS=5 tests/run_crashes.sh race</code></div>
-</section>
-
-<!-- RESULTS: CRR -->
-<section class="scene" id="crr" data-title="vs. crr">
-  <div class="head"><span class="eyebrow">results</span><h2>Compared with crr</h2>
-    <p class="lede">crr is the same idea, rewritten by Gemini. Both ran on the same 24 targets, recording on one machine and replaying on another.</p></div>
-  <div class="two">
-    <div class="stage">
-      <h3>Passes</h3><span class="note">one dot per target</span>
-      <div class="dotrows" id="crrRows"></div>
-      <span class="note">crr's own rule: 70% of lines in order, or 80% in any order. On the syscalls test it got 37 of 3,939 lines in order. Its pass on pool proves nothing: it fakes both ends of the pipe, so the main thread prints the recorded results whichever worker did the job.</span>
-    </div>
-    <div class="stage">
-      <h3>What each one checks</h3>
-      <div class="tw"><table class="cmp">
-        <thead><tr><th>each replayed syscall</th><th>crr</th><th>sysrr</th></tr></thead>
-        <tbody>
-          <tr><td>syscall number</td><td class="yes">checked</td><td class="yes">checked</td></tr>
-          <tr><td>arguments</td><td class="nope">no</td><td class="yes">checked</td></tr>
-          <tr><td>bytes the program writes</td><td class="nope">no</td><td class="yes">byte for byte</td></tr>
-          <tr><td>on mismatch</td><td class="nope">runs on silently</td><td class="yes">reports divergence</td></tr>
-        </tbody>
-      </table></div>
-      <span class="note">sysrr took two conveniences from crr: <code>-C NAME</code> and the one-command restore. It did not take the pruned filter, which gives up checks.</span>
-    </div>
-  </div>
 </section>
 
 <!-- 12 LIMITS -->
@@ -1100,7 +1074,6 @@ var TREE = [
     { a: "overhead", t: "Recording overhead", h: "293 ms vs 109 ms, the worst case" },
     { a: "threadres", t: "Thread replays", h: "rounds passed; no order vs -S vs -T" },
     { a: "crashes", t: "Crash catalogue", h: "32 ways to die; pbzip2, a real bug" },
-    { a: "crr", t: "Compared with crr", h: "same targets, stricter checks" },
     { a: "limits", t: "Limits", h: "what syscalls cannot show" }] },
   { t: "Reference", leaves: [{ a: "toolkit", t: "The toolkit", h: "five commands and their options" }] }
 ];
@@ -1789,9 +1762,9 @@ document.addEventListener("keydown", function (e) {
       var ti = svg("title", {}, g); ti.textContent = d[0] + ": " + d[1] + " " + unit;
     });
   }
-  bars($("#ohMain"), [["no recorder", 109], ["crr", 272], ["sysrr (older)", 299], ["sysrr", 293, 1]], 300, 100, "ms");
-  bars($("#ohHook"), [["entry · crr", 62], ["entry · sysrr", 98, 1], ["exit · crr", 130], ["exit · sysrr", 120, 1]], 150, 50, "ns");
-  bars($("#ohOther"), [["no recorder", 103], ["sysrr", 132, 1], ["crr", 148]], 150, 50, "ms");
+  bars($("#ohMain"), [["no recorder", 109], ["sysrr (older)", 299], ["sysrr", 293, 1]], 300, 100, "ms");
+  bars($("#ohHook"), [["sys_enter", 98, 1], ["sys_exit", 120, 1]], 150, 50, "ns");
+  bars($("#ohOther"), [["no recorder", 103], ["sysrr", 132, 1]], 150, 50, "ms");
   bars($("#ohHist"), [["no recorder", 376], ["wake every record", 2098], ["sysrr, full log", 1107, 1]], 2100, 500, "ms");
 
   /* dot strips: [label, sub, passed, total, honest?] */
@@ -1825,12 +1798,6 @@ document.addEventListener("keydown", function (e) {
     ["procs+thr, pool-burst", "after the review fixes", 6, 6],
     ["pool", "after the review fixes", 2, 3]
   ]);
-  dotrows($("#crrRows"), [
-    ["crr, its own rule", "70% of lines in order, or 80% in any order", 20, 24],
-    ["crr, strict rule", "identical output; missed one drift entirely", 19, 24],
-    ["sysrr, strict rule", "29 targets then: 25 full replays + 4 honest divergences", 29, 29]
-  ]);
-
   /* crash catalogue */
   var SAME = "Same signal, fault address and instruction, every time.";
   var CR = [

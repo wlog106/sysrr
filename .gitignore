@@ -4,7 +4,6 @@ vmlinux.h
 *.bpf.o
 *.o
 # built binaries
-hello/hello
 syscall-rr/sysrr
 syscall-rr/raw_sysrr
 syscall-rr/sysrr_dump
